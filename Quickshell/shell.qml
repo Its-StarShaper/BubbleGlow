@@ -363,6 +363,28 @@ Scope {
                                     }
                                 }
                             }
+                            Rectangle {
+                                id: micOsdTaskbar
+                                implicitWidth: 26
+                                implicitHeight: 26
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                Text {
+                                    anchors.centerIn: parent
+                                    font.family: Settings.theme.text.font
+                                    font.pixelSize: Settings.theme.font.size
+						            text: dockRoot.micMuted ? "" : ""
+						            color: dockRoot.micMuted ? Settings.theme.colors.rose.dullAccent : Settings.theme.colors.rose.mainAccent
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        barWindow.toggleMicMute();
+                                        barWindow.triggerOsd();
+                                    }
+                                }
+                            }
                         }
                     }
                 }
