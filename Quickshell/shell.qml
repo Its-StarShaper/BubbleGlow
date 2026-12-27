@@ -340,19 +340,20 @@ Scope {
 
                             Rectangle {
                                 id: volumeOsdTaskbar
-                                Layout.preferredWidth: 28
-                                Layout.preferredHeight: 28
+                                implicitWidth: 26
+                                implicitHeight: 26
                                 color: Settings.theme.colors.rose.brightAccent
                                 radius: Settings.layout.radius
-
+                            
                                 Text {
+                                    id: volumeOsdButtonTaskbar
                                     anchors.centerIn: parent
-                                    font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 16
+                                    font.family: Settings.theme.text.font
+                                    font.pixelSize: Settings.theme.font.size
                                     text: barWindow.sinkMuted ? "󰝟" : ""
                                     color: barWindow.sinkMuted ? Settings.theme.colors.rose.dullAccent : Settings.theme.colors.rose.mainAccent
                                 }
-
+                            
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
