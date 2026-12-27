@@ -26,9 +26,9 @@ Scope {
 
         delegate: Component {
             PanelWindow {
-                id: bar
+                id: barWindow
                 required property var modelData
-            
+
                 screen: modelData
                 anchors {
                     left: true
@@ -41,40 +41,160 @@ Scope {
                     right: 10
                 }
                 color: "transparent"
-            
+
                 implicitWidth: barRow.implicitWidth
                 implicitHeight: barRow.implicitHeight
-            
+
+                property real lastTrackPos: 0
+                property bool mediaPopupOpen: false
+                property real brightness: 0.5
+                property bool osdPopped: false
+
+                readonly property var activePlayer: {
+                    const players = Mpris.players.values;
+                    for (let i = 0; i < players.length; i++) {
+                        if (players[i].playbackState === MprisPlaybackState.Playing) {
+                            return players[i];
+                        }
+                    }
+                    return players.length > 0 ? players[0] : null;
+                }
+
+                readonly property real trackRatio: (activePlayer && activePlayer.length > 0)
+                    ? Math.max(0, Math.min(1, activePlayer.position / activePlayer.length))
+                    : 0
+
+                readonly property var sinkNode: Pipewire.defaultAudioSink
+                readonly property var sinkAudio: sinkNode?.audio ?? null
+                readonly property bool sinkMuted: sinkAudio?.muted ?? false
+                readonly property real sinkVolume: sinkAudio?.volume ?? 0
+
+                readonly property var micNode: Pipewire.defaultAudioSource
+                readonly property var micAudio: micNode?.audio ?? null
+                readonly property bool micMuted: micAudio?.muted ?? false
+                readonly property real micVolume: micAudio?.volume ?? 0
+
+                PwObjectTracker {
+                    objects: [ barWindow.sinkNode, barWindow.micNode ]
+                }
+
+                function setSinkVolume(val: real): void {
+                    if (!sinkAudio) return;
+                    sinkAudio.volume = Math.max(0, Math.min(1, val));
+                }
+
+                function toggleSinkMute(): void {
+                    if (!sinkAudio) return;
+                    sinkAudio.muted = !sinkAudio.muted;
+                }
+
+                function setMicVolume(val: real): void {
+                    if (!micAudio) return;
+                    micAudio.volume = Math.max(0, Math.min(1, val));
+                }
+
+                function toggleMicMute(): void {
+                    if (!micAudio) return;
+                    micAudio.muted = !micAudio.muted;
+                }
+
+                Timer {
+                    id: osdTimer
+                    interval: 1250
+                    repeat: false
+                    onTriggered: barWindow.osdPopped = false
+                }
+
+                function triggerOsd(): void {
+                    barWindow.osdPopped = true;
+                    osdTimer.restart();
+                }
+
+                Process {
+                    id: readBrightnessProc
+                    command: [ "brightnessctl", "-m" ]
+                    running: true
+
+                    stdout: SplitParser {
+                        onRead: (line) => {
+                            const parts = line.trim().split(",");
+                            const draggingBright = (typeof brightDrag !== "undefined") && brightDrag.pressed;
+                            if (parts.length >= 4 && !draggingBright) {
+                                const pct = Number(parts[3].replace("%", ""));
+                                if (!Number.isNaN(pct)) {
+                                    const clamped = Math.max(0, Math.min(1, pct / 100));
+                                    if (Math.abs(clamped - barWindow.brightness) > 0.005) {
+                                        barWindow.brightness = clamped;
+                                        barWindow.triggerOsd();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Process {
+                    id: writeBrightnessProc
+                    onExited: () => barWindow.refreshBrightness()
+                }
+
+                function refreshBrightness(): void {
+                    readBrightnessProc.running = false;
+                    readBrightnessProc.running = true;
+                }
+
+                function setBrightnessRatio(ratio: real): void {
+                    const clamped = Math.max(0, Math.min(1, ratio));
+                    const pct = Math.round(clamped * 100);
+                    barWindow.brightness = clamped;
+                    barWindow.triggerOsd();
+                    writeBrightnessProc.running = false;
+                    writeBrightnessProc.command = [ "brightnessctl", "set", pct + "%" ];
+                    writeBrightnessProc.running = true;
+                }
+
+                Connections {
+                    target: barWindow.sinkAudio
+                    function onVolumeChanged() { barWindow.triggerOsd(); }
+                    function onMutedChanged() { barWindow.triggerOsd(); }
+                }
+
+                Connections {
+                    target: barWindow.micAudio
+                    function onVolumeChanged() { barWindow.triggerOsd(); }
+                    function onMutedChanged() { barWindow.triggerOsd(); }
+                }
+
                 RowLayout {
                     id: barRow
                     spacing: 8
-            
+
                     Rectangle {
-                        id: leftPill
+                        id: workspacesPill
                         color: Settings.theme.colors.rose.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: row.implicitWidth + 16
                         implicitHeight: row.implicitHeight + 12
-            
+
                         RowLayout {
                             id: row
                             anchors.centerIn: parent
                             spacing: 4
-            
+
                             Repeater {
                                 model: 10
-            
+
                                 Rectangle {
                                     id: wsItem
                                     readonly property int wsId: index + 1
                                     readonly property var ws: Hyprland.workspaces.values.find(w => w.id === wsId)
                                     readonly property bool isActive: Hyprland.focusedWorkspace?.id === wsId
-            
+
                                     color: isActive ? Settings.theme.colors.rose.brightAccent : (ws ? Settings.theme.colors.rose.mainAccent : "transparent")
                                     radius: Settings.layout.radius
                                     implicitWidth: Math.max(22, wsLabel.implicitWidth + 10)
                                     implicitHeight: Math.max(22, wsLabel.implicitHeight + 6)
-            
+
                                     Text {
                                         id: wsLabel
                                         anchors.centerIn: parent
@@ -89,7 +209,7 @@ Scope {
                                             italic: Settings.theme.text.isItalic
                                         }
                                     }
-            
+
                                     MouseArea {
                                         anchors.fill: parent
                                         hoverEnabled: true
@@ -100,31 +220,31 @@ Scope {
                             }
                         }
                     }
-            
+
                     Rectangle {
-                        id: secondPill
+                        id: timePill
                         color: Settings.theme.colors.rose.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: clockBox.implicitWidth + 16
                         implicitHeight: clockBox.implicitHeight + 12
-            
+
                         Process {
                             id: dateProc
                             command: ["date"]
                             running: true
-            
+
                             stdout: StdioCollector {
                                 onStreamFinished: taskbarClock.text = this.text.trim()
                             }
                         }
-            
+
                         Timer {
                             interval: 1000
                             running: true
                             repeat: true
                             onTriggered: dateProc.running = true
                         }
-            
+
                         Rectangle {
                             id: clockBox
                             anchors.centerIn: parent
@@ -132,7 +252,7 @@ Scope {
                             radius: Settings.layout.radius
                             implicitWidth: taskbarClock.implicitWidth + 14
                             implicitHeight: taskbarClock.implicitHeight + 8
-            
+
                             Text {
                                 id: taskbarClock
                                 anchors.centerIn: parent
@@ -146,24 +266,26 @@ Scope {
                             }
                         }
                     }
+
                     Rectangle {
-                        id: thirdPill
-                        
+                        id: connectionsPill
                         color: Settings.theme.colors.rose.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: connectBox.implicitWidth + 16
                         implicitHeight: connectBox.implicitHeight + 12
+
                         Row {
+                            id: connectBox
                             anchors.centerIn: parent
                             spacing: 5
-                            id: connectBox
+
                             Rectangle {
                                 id: bluetoothBoxTaskbar
-                                //anchors.centerIn: parent
                                 color: Settings.theme.colors.rose.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: bluetoothTaskbar.implicitWidth + 14
                                 implicitHeight: bluetoothTaskbar.implicitHeight + 8
+
                                 Text {
                                     id: bluetoothTaskbar
                                     anchors.centerIn: parent
@@ -171,18 +293,73 @@ Scope {
                                     text: ""
                                 }
                             }
+
                             Rectangle {
                                 id: wifiBoxTaskbar
-                                //anchors.centerIn: parent
                                 color: Settings.theme.colors.rose.brightAccent
                                 radius: Settings.layout.radius
-                                implicitWidth: bluetoothTaskbar.implicitWidth + 14
-                                implicitHeight: bluetoothTaskbar.implicitHeight + 8
+                                implicitWidth: wifiTaskbar.implicitWidth + 14
+                                implicitHeight: wifiTaskbar.implicitHeight + 8
+
                                 Text {
                                     id: wifiTaskbar
                                     anchors.centerIn: parent
                                     color: Settings.theme.colors.rose.mainAccent
                                     text: ""
+                                }
+                            }
+
+                            Rectangle {
+                                id: mobileBoxTaskbar
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                implicitWidth: mobileTaskbar.implicitWidth + 14
+                                implicitHeight: mobileTaskbar.implicitHeight + 8
+
+                                Text {
+                                    id: mobileTaskbar
+                                    anchors.centerIn: parent
+                                    color: Settings.theme.colors.rose.mainAccent
+                                    text: ""
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        id: osdPill
+                        color: Settings.theme.colors.rose.lightAccent
+                        radius: Settings.layout.radius
+                        implicitWidth: osdContainer.implicitWidth + 16
+                        implicitHeight: osdContainer.implicitHeight + 12
+
+                        RowLayout {
+                            id: osdContainer
+                            anchors.centerIn: parent
+                            spacing: 6
+
+                            Rectangle {
+                                id: volumeOsdTaskbar
+                                Layout.preferredWidth: 28
+                                Layout.preferredHeight: 28
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 16
+                                    text: barWindow.sinkMuted ? "󰝟" : ""
+                                    color: barWindow.sinkMuted ? Settings.theme.colors.rose.dullAccent : Settings.theme.colors.rose.mainAccent
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        barWindow.toggleSinkMute();
+                                        barWindow.triggerOsd();
+                                    }
                                 }
                             }
                         }
