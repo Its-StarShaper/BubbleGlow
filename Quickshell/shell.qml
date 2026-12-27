@@ -148,34 +148,41 @@ Scope {
                     }
                     Rectangle {
                         id: thirdPill
+                        
                         color: Settings.theme.colors.rose.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: connectBox.implicitWidth + 16
                         implicitHeight: connectBox.implicitHeight + 12
                         Row {
+                            anchors.centerIn: parent
+                            spacing: 5
                             id: connectBox
                             Rectangle {
-                                anchors.centerIn: parent
+                                id: bluetoothBoxTaskbar
+                                //anchors.centerIn: parent
                                 color: Settings.theme.colors.rose.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: bluetoothTaskbar.implicitWidth + 14
                                 implicitHeight: bluetoothTaskbar.implicitHeight + 8
                                 Text {
                                     id: bluetoothTaskbar
+                                    anchors.centerIn: parent
                                     color: Settings.theme.colors.rose.mainAccent
                                     text: ""
                                 }
                             }
                             Rectangle {
-                                anchors.centerIn: parent
+                                id: wifiBoxTaskbar
+                                //anchors.centerIn: parent
                                 color: Settings.theme.colors.rose.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: bluetoothTaskbar.implicitWidth + 14
                                 implicitHeight: bluetoothTaskbar.implicitHeight + 8
                                 Text {
                                     id: wifiTaskbar
+                                    anchors.centerIn: parent
                                     color: Settings.theme.colors.rose.mainAccent
-                                    text: ""
+                                    text: ""
                                 }
                             }
                         }
