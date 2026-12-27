@@ -385,6 +385,101 @@ Scope {
                                     }
                                 }
                             }
+                            Rectangle {
+                                id: brightnessOsdTaskbar
+                                implicitWidth: 26
+                                implicitHeight: 26
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                Text {
+                                    anchors.centerIn: parent
+                                    font.family: Settings.theme.text.font
+                                    font.pixelSize: Settings.theme.font.size
+						            text: "󰃠"
+						            color: Settings.theme.colors.rose.mainAccent
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        color: Settings.theme.colors.rose.lightAccent
+                        radius: Settings.layout.radius
+                        implicitWidth: musicOsdContainer.implicitWidth + 16
+                        implicitHeight: musicOsdContainer.implicitHeight + 12
+                        RowLayout {
+                            id: musicOsdContainer
+                            anchors.centerIn: parent
+                            spacing: 6
+                            Rectangle {
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                implicitWidth: musicOsdTaskbarIcon.implicitWidth + 14
+                                implicitHeight: musicOsdTaskbarIcon.implicitHeight + 8
+                                Text {
+                                    id: musicOsdTaskbarIcon
+            						anchors.centerIn: parent				
+                                    font.family: Settings.theme.text.font
+                                    font.pixelSize: Settings.theme.font.size
+            						text: ""
+            						color: Settings.theme.colors.rose.mainAccent
+            					}
+            					MouseArea {
+            						anchors.fill: parent
+            						cursorShape: Qt.PointingHandCursor
+            						onClicked: {
+            							dockRoot.mediaPopupOpen = !dockRoot.mediaPopupOpen;
+            							dockRoot.triggerOsd();
+            						}
+            					}
+                            }
+                            Rectangle {
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                implicitWidth: musicOsdAlbumTaskbar.implicitWidth + 14
+                                implicitHeight: musicOsdAlbumTaskbar.implicitHeight + 8
+                                Text {
+                                    id: musicOsdAlbumTaskbar
+                                    anchors.centerIn: parent				
+                                    font.family: Settings.theme.text.font
+                                    font.pixelSize: Settings.theme.font.size
+                              		color: Settings.theme.colors.rose.mainAccent
+                                    text: barWindow.activePlayer?.trackAlbum || "Unknown Album"
+                                    font.italic: Settings.theme.text.isItalic
+                                    font.bold: Settings.theme.text.isBold
+                                }
+                            }
+                            Rectangle {
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                implicitWidth: musicOsdArtistTaskbar.implicitWidth + 14
+                                implicitHeight: musicOsdArtistTaskbar.implicitHeight + 8
+                                Text {
+                                    id: musicOsdArtistTaskbar
+                                    anchors.centerIn: parent				
+                                    font.family: Settings.theme.text.font
+                                    font.pixelSize: Settings.theme.font.size
+                              		color: Settings.theme.colors.rose.mainAccent
+                                    text: barWindow.activePlayer?.trackArtist || "Unknown Artist"
+                                    font.italic: Settings.theme.text.isItalic
+                                    font.bold: Settings.theme.text.isBold
+                                }
+                            }
+                            Rectangle {
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                implicitWidth: musicOsdTrackTaskbar.implicitWidth + 14
+                                implicitHeight: musicOsdTrackTaskbar.implicitHeight + 8
+                                Text {
+                                    id: musicOsdTrackTaskbar
+                                    anchors.centerIn: parent				
+                                    font.family: Settings.theme.text.font
+                                    font.pixelSize: Settings.theme.font.size
+                              		color: Settings.theme.colors.rose.mainAccent
+                                    text: barWindow.activePlayer?.trackTitle || "Nothing playing"
+                                    font.italic: Settings.theme.text.isItalic
+                                    font.bold: Settings.theme.text.isBold
+                                }
+                            }
                         }
                     }
                 }
