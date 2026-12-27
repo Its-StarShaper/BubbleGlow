@@ -435,22 +435,6 @@ Scope {
                             Rectangle {
                                 color: Settings.theme.colors.rose.brightAccent
                                 radius: Settings.layout.radius
-                                implicitWidth: musicOsdAlbumTaskbar.implicitWidth + 14
-                                implicitHeight: musicOsdAlbumTaskbar.implicitHeight + 8
-                                Text {
-                                    id: musicOsdAlbumTaskbar
-                                    anchors.centerIn: parent				
-                                    font.family: Settings.theme.text.font
-                                    font.pixelSize: Settings.theme.font.size
-                              		color: Settings.theme.colors.rose.mainAccent
-                                    text: barWindow.activePlayer?.trackAlbum || "Unknown Album"
-                                    font.italic: Settings.theme.text.isItalic
-                                    font.bold: Settings.theme.text.isBold
-                                }
-                            }
-                            Rectangle {
-                                color: Settings.theme.colors.rose.brightAccent
-                                radius: Settings.layout.radius
                                 implicitWidth: musicOsdArtistTaskbar.implicitWidth + 14
                                 implicitHeight: musicOsdArtistTaskbar.implicitHeight + 8
                                 Text {
@@ -478,6 +462,40 @@ Scope {
                                     text: barWindow.activePlayer?.trackTitle || "Nothing playing"
                                     font.italic: Settings.theme.text.isItalic
                                     font.bold: Settings.theme.text.isBold
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        id: resourcePill
+                        color: Settings.theme.colors.rose.lightAccent
+                        radius: Settings.layout.radius
+                        implicitWidth: resourceContainerTaskbar.implicitWidth + 16
+                        implicitHeight: resourceContainerTaskbar.implicitHeight + 12
+                    
+                        RowLayout {
+                            id: resourceContainerTaskbar
+                            anchors.centerIn: parent
+                            spacing: 6
+                    
+                            Rectangle {
+                                id: cpuContainerTaskbar
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                implicitWidth: cpuLabel.implicitWidth + 14
+                                implicitHeight: cpuLabel.implicitHeight + 8
+                    
+                                Text {
+                                    id: cpuLabel
+                                    anchors.centerIn: parent
+                                    color: Settings.theme.colors.rose.mainAccent
+                                    font {
+                                        family: Settings.theme.text.font
+                                        pixelSize: Settings.theme.font.size
+                                        bold: Settings.theme.text.isBold
+                                        italic: Settings.theme.text.isItalic
+                                    }
+                                    text: " CPU: "
                                 }
                             }
                         }
