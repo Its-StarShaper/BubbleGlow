@@ -12,7 +12,7 @@ import QtQuick
 QtObject {
     property QtObject theme: QtObject {
         property QtObject colors: QtObject {
-            property QtObject primary: QtObject { // #RRGGBB format, I don't make the rules
+            property QtObject magenta: QtObject { // #RRGGBB format, I don't make the rules
                 property color brightAccent: "#ffadf1"
                 property color lightAccent:  "#ff77e8"
                 property color mainAccent:   "#ff02d4"
@@ -20,7 +20,7 @@ QtObject {
                 property color dullAccent:   "#7c2f70"
             }
 
-            property QtObject secondary: QtObject {
+            property QtObject rose: QtObject {
                 property color brightAccent: "#ffadc8"
                 property color lightAccent:  "#ff77a4"
                 property color mainAccent:   "#ff0256"
@@ -28,7 +28,7 @@ QtObject {
                 property color dullAccent:   "#7c2f49"
             }
 
-            property QtObject tertiary: QtObject {
+            property QtObject purple: QtObject {
                 property color brightAccent: "#e3adff"
                 property color lightAccent:  "#d177ff"
                 property color mainAccent:   "#aa02ff"

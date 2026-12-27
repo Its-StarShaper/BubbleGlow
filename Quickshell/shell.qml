@@ -50,8 +50,8 @@ Scope {
                     spacing: 8
             
                     Rectangle {
-                        id: pill
-                        color: Settings.theme.colors.primary.lightAccent
+                        id: leftPill
+                        color: Settings.theme.colors.rose.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: row.implicitWidth + 16
                         implicitHeight: row.implicitHeight + 12
@@ -70,7 +70,7 @@ Scope {
                                     readonly property var ws: Hyprland.workspaces.values.find(w => w.id === wsId)
                                     readonly property bool isActive: Hyprland.focusedWorkspace?.id === wsId
             
-                                    color: isActive ? Settings.theme.colors.primary.brightAccent : (ws ? Settings.theme.colors.primary.mainAccent : "transparent")
+                                    color: isActive ? Settings.theme.colors.rose.brightAccent : (ws ? Settings.theme.colors.rose.mainAccent : "transparent")
                                     radius: Settings.layout.radius
                                     implicitWidth: Math.max(22, wsLabel.implicitWidth + 10)
                                     implicitHeight: Math.max(22, wsLabel.implicitHeight + 6)
@@ -80,8 +80,8 @@ Scope {
                                         anchors.centerIn: parent
                                         text: wsItem.wsId
                                         color: wsItem.isActive
-                                            ? Settings.theme.colors.primary.mainAccent
-                                            : (wsItem.ws ? Settings.theme.colors.primary.brightAccent : Settings.theme.colors.primary.dullAccent)
+                                            ? Settings.theme.colors.rose.mainAccent
+                                            : (wsItem.ws ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.dullAccent)
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -102,8 +102,8 @@ Scope {
                     }
             
                     Rectangle {
-                        id: centerPill
-                        color: Colors.lightAccent
+                        id: secondPill
+                        color: Settings.theme.colors.rose.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: clockBox.implicitWidth + 16
                         implicitHeight: clockBox.implicitHeight + 12
@@ -128,7 +128,7 @@ Scope {
                         Rectangle {
                             id: clockBox
                             anchors.centerIn: parent
-                            color: Settings.theme.colors.primary.brightAccent
+                            color: Settings.theme.colors.rose.brightAccent
                             radius: Settings.layout.radius
                             implicitWidth: taskbarClock.implicitWidth + 14
                             implicitHeight: taskbarClock.implicitHeight + 8
@@ -136,7 +136,7 @@ Scope {
                             Text {
                                 id: taskbarClock
                                 anchors.centerIn: parent
-                                color: Settings.theme.colors.primary.mainAccent
+                                color: Settings.theme.colors.rose.mainAccent
                                 font {
                                     family: Settings.theme.text.font
                                     pixelSize: Settings.theme.font.size
@@ -147,7 +147,38 @@ Scope {
                         }
                     }
                     Rectangle {
-                        
+                        id: thirdPill
+                        color: Settings.theme.colors.rose.lightAccent
+                        radius: Settings.layout.radius
+                        implicitWidth: connectBox.implicitWidth + 16
+                        implicitHeight: connectBox.implicitHeight + 12
+                        Row {
+                            id: connectBox
+                            Rectangle {
+                                anchors.centerIn: parent
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                implicitWidth: bluetoothTaskbar.implicitWidth + 14
+                                implicitHeight: bluetoothTaskbar.implicitHeight + 8
+                                Text {
+                                    id: bluetoothTaskbar
+                                    color: Settings.theme.colors.rose.mainAccent
+                                    text: ""
+                                }
+                            }
+                            Rectangle {
+                                anchors.centerIn: parent
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                implicitWidth: bluetoothTaskbar.implicitWidth + 14
+                                implicitHeight: bluetoothTaskbar.implicitHeight + 8
+                                Text {
+                                    id: wifiTaskbar
+                                    color: Settings.theme.colors.rose.mainAccent
+                                    text: ""
+                                }
+                            }
+                        }
                     }
                 }
             }
