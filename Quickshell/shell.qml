@@ -373,8 +373,8 @@ Scope {
                                     anchors.centerIn: parent
                                     font.family: Settings.theme.text.font
                                     font.pixelSize: Settings.theme.font.size
-						            text: dockRoot.micMuted ? "" : ""
-						            color: dockRoot.micMuted ? Settings.theme.colors.rose.dullAccent : Settings.theme.colors.rose.mainAccent
+						            text: barWindow.micMuted ? "" : ""
+						            color: barWindow.micMuted ? Settings.theme.colors.rose.dullAccent : Settings.theme.colors.rose.mainAccent
                                 }
                                 MouseArea {
                                     anchors.fill: parent
