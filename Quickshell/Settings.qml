@@ -5,7 +5,8 @@ import QtQuick
 // just keep a backup in case updates wipe it.
 // we tried to make it as readable as humanly possible, 
 // but just read the wiki:
-// sites.google.com/site/BubbleGlow
+// https://sites.google.com/view/bubbleglow/home
+// this wiki is undone btw so heads up
 
 
 QtObject {
