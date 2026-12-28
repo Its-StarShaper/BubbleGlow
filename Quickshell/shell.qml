@@ -75,6 +75,10 @@ Scope {
                 readonly property bool micMuted: micAudio?.muted ?? false
                 readonly property real micVolume: micAudio?.volume ?? 0
 
+                property bool mobilePopupOpen: false
+                property string mobileStatus: "No modem"
+                property bool mobileConnected: false
+
                 readonly property var btAdapter: Bluetooth.defaultAdapter
                 
                 // System data (placeholders to prank someone if the config doesn't load properly)
@@ -381,7 +385,9 @@ Scope {
 
                             Rectangle {
                                 id: wifiBoxTaskbar
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: Networking.wifiEnabled
+                                    ? Settings.theme.colors.rose.mainAccent
+                                    : Settings.theme.colors.rose.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: wifiTaskbar.implicitWidth + 14
                                 implicitHeight: wifiTaskbar.implicitHeight + 8
@@ -389,8 +395,10 @@ Scope {
                                 Text {
                                     id: wifiTaskbar
                                     anchors.centerIn: parent
-                                    color: Settings.theme.colors.rose.mainAccent
-                                    text: ""
+                                    color: Networking.wifiEnabled
+                                        ? Settings.theme.colors.rose.brightAccent
+                                        : Settings.theme.colors.rose.mainAccent
+                                    text: Networking.wifiEnabled ? "󰤨" : "󰤭"
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -414,6 +422,15 @@ Scope {
                                     anchors.centerIn: parent
                                     color: Settings.theme.colors.rose.mainAccent
                                     text: ""
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        barWindow.bluetoothPopupOpen = false;
+                                        barWindow.wifiPopupOpen = false;
+                                        barWindow.mobilePopupOpen = !barWindow.mobilePopupOpen;
+                                    }
                                 }
                             }
                         }
@@ -874,14 +891,14 @@ Scope {
                 
                                 Rectangle {
                                     radius: Settings.layout.radius
-                                    color: Settings.theme.colors.rose.brightAccent
+                                    color: (barWindow.wifiDevice?.scannerEnabled ?? false) ? Settings.theme.colors.rose.mainAccent : Settings.theme.colors.rose.brightAccent
                                     implicitWidth: wifiScanText.implicitWidth + 14
                                     implicitHeight: wifiScanText.implicitHeight + 8
                 
                                     Text {
                                         id: wifiScanText
                                         anchors.centerIn: parent
-                                        color: Settings.theme.colors.rose.mainAccent
+                                        color: (barWindow.wifiDevice?.scannerEnabled ?? false) ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -968,6 +985,109 @@ Scope {
                                             }
                                         }
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+                // Inside barWindow (alongside bluetoothOsdPopup and wifiOsdPopup):
+                PopupWindow {
+                    id: mobileOsdPopup
+                    visible: barWindow.mobilePopupOpen
+                    color: "transparent"
+                
+                    implicitWidth: mobilePopupCard.implicitWidth
+                    implicitHeight: mobilePopupCard.implicitHeight + 12
+                
+                    anchor {
+                        item: mobileBoxTaskbar
+                        edges: Edges.Bottom | Edges.Left
+                        gravity: Edges.Bottom | Edges.Right
+                        adjustment: PopupAdjustment.FlipY | PopupAdjustment.SlideX
+                        margins.top: 12
+                    }
+                
+                    onVisibleChanged: {
+                        if (visible) {
+                            anchor.updateAnchor();
+                        }
+                    }
+                
+                    Rectangle {
+                        id: mobilePopupCard
+                        y: 12
+                        color: Settings.theme.colors.rose.lightAccent
+                        radius: Settings.layout.radius
+                        implicitWidth: Math.max(200, mobileLayout.implicitWidth + 24)
+                        implicitHeight: mobileLayout.implicitHeight + 24
+                
+                        ColumnLayout {
+                            id: mobileLayout
+                            x: 12
+                            y: 12
+                            spacing: 8
+                
+                            RowLayout {
+                                spacing: 6
+                
+                                Rectangle {
+                                    radius: Settings.layout.radius
+                                    color: Settings.theme.colors.rose.brightAccent
+                                    implicitWidth: mobileTitle.implicitWidth + 14
+                                    implicitHeight: mobileTitle.implicitHeight + 8
+                
+                                    Text {
+                                        id: mobileTitle
+                                        anchors.centerIn: parent
+                                        color: Settings.theme.colors.rose.mainAccent
+                                        font {
+                                            family: Settings.theme.text.font
+                                            pixelSize: Settings.theme.font.size
+                                            bold: Settings.theme.text.isBold
+                                        }
+                                        text: "Mobile"
+                                    }
+                                }
+                
+                                Rectangle {
+                                    radius: Settings.layout.radius
+                                    color: barWindow.mobileConnected
+                                        ? Settings.theme.colors.rose.mainAccent
+                                        : Settings.theme.colors.rose.brightAccent
+                                    implicitWidth: mobileToggleLabel.implicitWidth + 14
+                                    implicitHeight: mobileToggleLabel.implicitHeight + 8
+                
+                                    Text {
+                                        id: mobileToggleLabel
+                                        anchors.centerIn: parent
+                                        color: barWindow.mobileConnected
+                                            ? Settings.theme.colors.rose.brightAccent
+                                            : Settings.theme.colors.rose.mainAccent
+                                        font {
+                                            family: Settings.theme.text.font
+                                            pixelSize: Settings.theme.font.size
+                                            bold: Settings.theme.text.isBold
+                                        }
+                                        text: barWindow.mobileConnected ? "Connected" : "Disconnected"
+                                    }
+                                }
+                            }
+                
+                            Rectangle {
+                                radius: Settings.layout.radius
+                                color: Settings.theme.colors.rose.brightAccent
+                                Layout.fillWidth: true
+                                implicitHeight: mobileStatusText.implicitHeight + 8
+                
+                                Text {
+                                    id: mobileStatusText
+                                    anchors.centerIn: parent
+                                    color: Settings.theme.colors.rose.mainAccent
+                                    font {
+                                        family: Settings.theme.text.font
+                                        pixelSize: Settings.theme.font.size
+                                    }
+                                    text: barWindow.mobileStatus
                                 }
                             }
                         }
