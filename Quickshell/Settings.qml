@@ -1,5 +1,7 @@
 pragma Singleton
 import QtQuick
+import "Themes"
+
 // Welcome to the BubbleGlow settings config!
 // here change whatever the hell your heart deisres.
 // just keep a backup in case updates wipe it.
@@ -35,6 +37,7 @@ QtObject {
                 property color darkAccent:   "#5d018c"
                 property color dullAccent:   "#632f7c"
             }
+            
             property QtObject femme: QtObject {
                 property color brightAccent: "#FCFCFC"
                 property color lightAccent:  "#F490AC"

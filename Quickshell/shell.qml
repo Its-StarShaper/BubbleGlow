@@ -26,9 +26,9 @@ Scope {
 
         delegate: Component {
             PanelWindow {
-                property string activeThemeName: "femme" // change this to whatever theme your heart desires :3
+                property string activeColorTheme: "femme" // change this to whatever theme your heart desires :3
 
-                readonly property var theme: Settings.theme.colors[activeThemeName]
+                readonly property var theme: Settings.theme.colors[activeColorTheme]
                 
                 id: barWindow
                 required property var modelData
