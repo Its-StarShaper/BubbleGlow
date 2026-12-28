@@ -40,7 +40,7 @@ QtObject {
             property bool isItalic: false
             property bool isBold: true
             property int size: 16
-            property string font: "DepartureMono Nerd Font" // This has to be a nerd font at all times. If you have a non-nerd font, please patch it.
+            property string font: "JetBrainsMono Nerd Font" // This has to be a nerd font at all times. If you have a non-nerd font, please patch it.
         }
     }
     property QtObject layout: QtObject {

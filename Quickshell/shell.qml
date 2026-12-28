@@ -49,6 +49,7 @@ Scope {
                 property bool mediaPopupOpen: false
                 property real brightness: 0.5
                 property bool osdPopped: false
+                property bool bluetoothPopupOpen: false
 
                 readonly property var activePlayer: {
                     const players = Mpris.players.values;
@@ -73,6 +74,8 @@ Scope {
                 readonly property var micAudio: micNode?.audio ?? null
                 readonly property bool micMuted: micAudio?.muted ?? false
                 readonly property real micVolume: micAudio?.volume ?? 0
+
+                readonly property var btAdapter: Bluetooth.defaultAdapter
                 
                 // System data (placeholders to prank someone if the config doesn't load properly)
                 property int cpuUsage: -1
@@ -239,7 +242,7 @@ Scope {
                                     readonly property var ws: Hyprland.workspaces.values.find(w => w.id === wsId)
                                     readonly property bool isActive: Hyprland.focusedWorkspace?.id === wsId
 
-                                    color: isActive ? Settings.theme.colors.rose.brightAccent : (ws ? Settings.theme.colors.rose.mainAccent : "transparent")
+                                    color: isActive ? Settings.theme.colors.rose.mainAccent : (ws ? Settings.theme.colors.rose.brightAccent : "transparent")
                                     radius: Settings.layout.radius
                                     implicitWidth: Math.max(22, wsLabel.implicitWidth + 10)
                                     implicitHeight: Math.max(22, wsLabel.implicitHeight + 6)
@@ -249,8 +252,8 @@ Scope {
                                         anchors.centerIn: parent
                                         text: wsItem.wsId
                                         color: wsItem.isActive
-                                            ? Settings.theme.colors.rose.mainAccent
-                                            : (wsItem.ws ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.dullAccent)
+                                            ? Settings.theme.colors.rose.brightAccent
+                                            : (wsItem.ws ? Settings.theme.colors.rose.mainAccent : Settings.theme.colors.rose.dullAccent)
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -340,6 +343,12 @@ Scope {
                                     anchors.centerIn: parent
                                     color: Settings.theme.colors.rose.mainAccent
                                     text: ""
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: barWindow.bluetoothPopupOpen = !barWindow.bluetoothPopupOpen
                                 }
                             }
 
@@ -565,6 +574,176 @@ Scope {
                                         italic: Settings.theme.text.isItalic
                                     }
                                     text: ` RAM: ${memUsage}%`
+                                }
+                            }
+                        }
+                    }
+                }
+                PopupWindow {
+                    id: bluetoothOsdPopup
+                    visible: barWindow.bluetoothPopupOpen
+                    color: "transparent"
+                
+                    implicitWidth: bluetoothPopupCard.implicitWidth
+                    implicitHeight: bluetoothPopupCard.implicitHeight + 12
+                
+                    anchor {
+                        item: bluetoothBoxTaskbar
+                        edges: Edges.Bottom | Edges.Left
+                        gravity: Edges.Bottom | Edges.Right
+                        adjustment: PopupAdjustment.FlipY | PopupAdjustment.SlideX
+                        margins.top: 10
+                        margins.left: -8
+                    }
+                
+                    onVisibleChanged: {
+                        if (visible) {
+                            anchor.updateAnchor();
+                        }
+                    }
+                
+                    Rectangle {
+                        id: bluetoothPopupCard
+                        y: 10
+                        color: Settings.theme.colors.rose.lightAccent
+                        radius: Settings.layout.radius
+                        implicitWidth: Math.max(220, btLayout.implicitWidth + 24)
+                        implicitHeight: btLayout.implicitHeight + 24
+                
+                        ColumnLayout {
+                            id: btLayout
+                            x: 12
+                            y: 12
+                            spacing: 8
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                radius: Settings.layout.radius
+                                color: Settings.theme.colors.rose.brightAccent
+                                implicitWidth: btTitle.implicitWidth + 14
+                                implicitHeight: btTitle.implicitHeight + 8
+            
+                                Text {
+                                    id: btTitle
+                                    anchors.centerIn: parent
+                                    color: Settings.theme.colors.rose.mainAccent
+                                    font {
+                                        family: Settings.theme.text.font
+                                        pixelSize: Settings.theme.font.size
+                                        bold: Settings.theme.text.isBold
+                                    }
+                                    text: "Bluetooth"
+                                }
+                            }
+                            
+                            RowLayout {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                spacing: 6
+                                Rectangle {
+                                    radius: Settings.layout.radius
+                                    color: (barWindow.btAdapter?.enabled ?? false)
+                                        ? Settings.theme.colors.rose.mainAccent
+                                        : Settings.theme.colors.rose.brightAccent
+                                    implicitWidth: powerText.implicitWidth + 14
+                                    implicitHeight: powerText.implicitHeight + 8
+                
+                                    Text {
+                                        id: powerText
+                                        anchors.centerIn: parent
+                                        color: (barWindow.btAdapter?.enabled ?? false) ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                        font {
+                                            family: Settings.theme.text.font
+                                            pixelSize: Settings.theme.font.size
+                                            bold: Settings.theme.text.isBold
+                                        }
+                                        text: (barWindow.btAdapter?.enabled ?? false) ? "On" : "Off"
+                                    }
+                
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        enabled: barWindow.btAdapter !== null
+                                        onClicked: barWindow.btAdapter.enabled = !barWindow.btAdapter.enabled
+                                    }
+                                }
+                
+                                Rectangle {
+                                    radius: Settings.layout.radius
+                                    color: (barWindow.btAdapter?.discovering ?? false) ? Settings.theme.colors.rose.mainAccent : Settings.theme.colors.rose.brightAccent
+                                    implicitWidth: scanText.implicitWidth + 14
+                                    implicitHeight: scanText.implicitHeight + 8
+                
+                                    Text {
+                                        id: scanText
+                                        anchors.centerIn: parent
+                                        color: (barWindow.btAdapter?.discovering ?? false) ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                        font {
+                                            family: Settings.theme.text.font
+                                            pixelSize: Settings.theme.font.size
+                                            bold: Settings.theme.text.isBold
+                                        }
+                                        text: (barWindow.btAdapter?.discovering ?? false) ? "Stop" : "Scan"
+                                    }
+                
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        enabled: barWindow.btAdapter !== null
+                                        onClicked: barWindow.btAdapter.discovering = !barWindow.btAdapter.discovering
+                                    }
+                                }
+                            }
+                
+                            ColumnLayout {
+                                spacing: 4
+                
+                                Repeater {
+                                    model: barWindow.btAdapter?.devices ?? null
+                
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        radius: Settings.layout.radius
+                                        color: modelData.connected ? Settings.theme.colors.rose.mainAccent : Settings.theme.colors.rose.brightAccent
+                                        Layout.fillWidth: true
+                                        implicitWidth: Math.max(196, devRow.implicitWidth + 16)
+                                        implicitHeight: devRow.implicitHeight + 8
+                
+                                        RowLayout {
+                                            id: devRow
+                                            anchors.centerIn: parent
+                                            spacing: 8
+                
+                                            Text {
+                                                color: modelData.connected ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                                font {
+                                                    family: Settings.theme.text.font
+                                                    pixelSize: Settings.theme.font.size
+                                                }
+                                                text: modelData.name || modelData.deviceName || modelData.address
+                                            }
+                
+                                            Text {
+                                                color: modelData.connected ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                                font {
+                                                    family: Settings.theme.text.font
+                                                    pixelSize: Settings.theme.font.size
+                                                    bold: Settings.theme.text.isBold
+                                                }
+                                                text: modelData.connected ? "Disconnect" : "Connect"
+                                            }
+                                        }
+                
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                if (modelData.connected) {
+                                                    modelData.disconnect();
+                                                } else {
+                                                    modelData.connect();
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
