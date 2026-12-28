@@ -650,29 +650,29 @@ Scope {
                             x: 12
                             y: 12
                             spacing: 8
-                            Rectangle {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                radius: Settings.layout.radius
-                                color: Settings.theme.colors.rose.brightAccent
-                                implicitWidth: btTitle.implicitWidth + 14
-                                implicitHeight: btTitle.implicitHeight + 8
-            
-                                Text {
-                                    id: btTitle
-                                    anchors.centerIn: parent
-                                    color: Settings.theme.colors.rose.mainAccent
-                                    font {
-                                        family: Settings.theme.text.font
-                                        pixelSize: Settings.theme.font.size
-                                        bold: Settings.theme.text.isBold
-                                    }
-                                    text: "Bluetooth"
-                                }
-                            }
-                            
                             RowLayout {
-                                anchors.horizontalCenter: parent.horizontalCenter
+                                // anchors.horizontalCenter: parent.horizontalCenter
                                 spacing: 6
+
+                                Rectangle {
+                                    radius: Settings.layout.radius
+                                    color: Settings.theme.colors.rose.brightAccent
+                                    implicitWidth: btTitle.implicitWidth + 14
+                                    implicitHeight: btTitle.implicitHeight + 8
+                
+                                    Text {
+                                        id: btTitle
+                                        anchors.centerIn: parent
+                                        color: Settings.theme.colors.rose.mainAccent
+                                        font {
+                                            family: Settings.theme.text.font
+                                            pixelSize: Settings.theme.font.size
+                                            bold: Settings.theme.text.isBold
+                                        }
+                                        text: "Bluetooth"
+                                    }
+                                }
+                                
                                 Rectangle {
                                     radius: Settings.layout.radius
                                     color: (barWindow.btAdapter?.enabled ?? false)
@@ -680,19 +680,19 @@ Scope {
                                         : Settings.theme.colors.rose.brightAccent
                                     implicitWidth: powerText.implicitWidth + 14
                                     implicitHeight: powerText.implicitHeight + 8
-                
+
                                     Text {
                                         id: powerText
-                                        anchors.centerIn: parent
                                         color: (barWindow.btAdapter?.enabled ?? false) ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
                                             bold: Settings.theme.text.isBold
                                         }
+                                        anchors.centerIn: parent
                                         text: (barWindow.btAdapter?.enabled ?? false) ? "On" : "Off"
                                     }
-                
+                                    
                                     MouseArea {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor
