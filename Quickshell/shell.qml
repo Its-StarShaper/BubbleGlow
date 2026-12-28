@@ -207,6 +207,30 @@ Scope {
                     function onVolumeChanged() { barWindow.triggerOsd(); }
                     function onMutedChanged() { barWindow.triggerOsd(); }
                 }
+
+                property bool wifiPopupOpen: false
+                
+                readonly property var wifiDevice: {
+                    const devs = Networking.devices?.values ?? [];
+                    for (let i = 0; i < devs.length; i++) {
+                        if (devs[i] && devs[i].scannerEnabled !== undefined) {
+                            return devs[i];
+                        }
+                    }
+                    return null;
+                }
+                
+                readonly property string otherNetStatus: {
+                    const devs = Networking.devices?.values ?? [];
+                    for (let i = 0; i < devs.length; i++) {
+                        const d = devs[i];
+                        if (d && d !== wifiDevice && d.connected) {
+                            return d.name || "Wired / Network connected";
+                        }
+                    }
+                    return "No other active link";
+                }
+                
                 Timer {
                     interval: 2000
                     running: true
@@ -333,7 +357,7 @@ Scope {
 
                             Rectangle {
                                 id: bluetoothBoxTaskbar
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: (barWindow.btAdapter?.enabled ?? false) ? Settings.theme.colors.rose.mainAccent : Settings.theme.colors.rose.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: bluetoothTaskbar.implicitWidth + 14
                                 implicitHeight: bluetoothTaskbar.implicitHeight + 8
@@ -341,14 +365,17 @@ Scope {
                                 Text {
                                     id: bluetoothTaskbar
                                     anchors.centerIn: parent
-                                    color: Settings.theme.colors.rose.mainAccent
+                                    color: (barWindow.btAdapter?.enabled ?? false) ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
                                     text: ""
                                 }
 
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: barWindow.bluetoothPopupOpen = !barWindow.bluetoothPopupOpen
+                                    onClicked: {
+                                        barWindow.wifiPopupOpen = false;
+                                        barWindow.bluetoothPopupOpen = !barWindow.bluetoothPopupOpen;
+                                    }
                                 }
                             }
 
@@ -364,6 +391,14 @@ Scope {
                                     anchors.centerIn: parent
                                     color: Settings.theme.colors.rose.mainAccent
                                     text: ""
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        barWindow.bluetoothPopupOpen = false;
+                                        barWindow.wifiPopupOpen = !barWindow.wifiPopupOpen;
+                                    }
                                 }
                             }
 
@@ -723,6 +758,195 @@ Scope {
                 
                                             Text {
                                                 color: modelData.connected ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                                font {
+                                                    family: Settings.theme.text.font
+                                                    pixelSize: Settings.theme.font.size
+                                                    bold: Settings.theme.text.isBold
+                                                }
+                                                text: modelData.connected ? "~ Disconnect" : "~ Connect"
+                                            }
+                                        }
+                
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                if (modelData.connected) {
+                                                    modelData.disconnect();
+                                                } else {
+                                                    modelData.connect();
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                // Inside barWindow (alongside bluetoothOsdPopup):
+                PopupWindow {
+                    id: wifiOsdPopup
+                    visible: barWindow.wifiPopupOpen
+                    color: "transparent"
+                
+                    implicitWidth: wifiPopupCard.implicitWidth
+                    implicitHeight: wifiPopupCard.implicitHeight + 12
+                
+                    anchor {
+                        item: wifiBoxTaskbar
+                        edges: Edges.Bottom | Edges.Left
+                        gravity: Edges.Bottom | Edges.Right
+                        adjustment: PopupAdjustment.FlipY | PopupAdjustment.SlideX
+                        margins.top: 12
+                    }
+                
+                    onVisibleChanged: {
+                        if (visible) {
+                            anchor.updateAnchor();
+                        }
+                    }
+                
+                    Rectangle {
+                        id: wifiPopupCard
+                        y: 12
+                        color: Settings.theme.colors.rose.lightAccent
+                        radius: Settings.layout.radius
+                        implicitWidth: Math.max(240, wifiLayout.implicitWidth + 24)
+                        implicitHeight: wifiLayout.implicitHeight + 24
+                
+                        ColumnLayout {
+                            id: wifiLayout
+                            x: 12
+                            y: 12
+                            spacing: 8
+                
+                            RowLayout {
+                                spacing: 6
+                
+                                Rectangle {
+                                    radius: Settings.layout.radius
+                                    color: Settings.theme.colors.rose.brightAccent
+                                    implicitWidth: wifiTitle.implicitWidth + 14
+                                    implicitHeight: wifiTitle.implicitHeight + 8
+                
+                                    Text {
+                                        id: wifiTitle
+                                        anchors.centerIn: parent
+                                        color: Settings.theme.colors.rose.mainAccent
+                                        font {
+                                            family: Settings.theme.text.font
+                                            pixelSize: Settings.theme.font.size
+                                            bold: Settings.theme.text.isBold
+                                        }
+                                        text: "Wi-Fi"
+                                    }
+                                }
+                
+                                Rectangle {
+                                    radius: Settings.layout.radius
+                                    color: Networking.wifiEnabled
+                                        ? Settings.theme.colors.rose.mainAccent
+                                        : Settings.theme.colors.rose.brightAccent
+                                    implicitWidth: wifiPowerText.implicitWidth + 14
+                                    implicitHeight: wifiPowerText.implicitHeight + 8
+                
+                                    Text {
+                                        id: wifiPowerText
+                                        anchors.centerIn: parent
+                                        color: Networking.wifiEnabled
+                                            ? Settings.theme.colors.rose.brightAccent
+                                            : Settings.theme.colors.rose.mainAccent
+                                        font {
+                                            family: Settings.theme.text.font
+                                            pixelSize: Settings.theme.font.size
+                                            bold: Settings.theme.text.isBold
+                                        }
+                                        text: Networking.wifiEnabled ? "On" : "Off"
+                                    }
+                
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
+                                    }
+                                }
+                
+                                Rectangle {
+                                    radius: Settings.layout.radius
+                                    color: Settings.theme.colors.rose.brightAccent
+                                    implicitWidth: wifiScanText.implicitWidth + 14
+                                    implicitHeight: wifiScanText.implicitHeight + 8
+                
+                                    Text {
+                                        id: wifiScanText
+                                        anchors.centerIn: parent
+                                        color: Settings.theme.colors.rose.mainAccent
+                                        font {
+                                            family: Settings.theme.text.font
+                                            pixelSize: Settings.theme.font.size
+                                            bold: Settings.theme.text.isBold
+                                        }
+                                        text: (barWindow.wifiDevice?.scannerEnabled ?? false) ? "Scanning" : "Scan"
+                                    }
+                
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        enabled: barWindow.wifiDevice !== null
+                                        onClicked: barWindow.wifiDevice.scannerEnabled = !barWindow.wifiDevice.scannerEnabled
+                                    }
+                                }
+                            }
+                
+                            Rectangle {
+                                radius: Settings.layout.radius
+                                color: Settings.theme.colors.rose.brightAccent
+                                Layout.fillWidth: true
+                                implicitHeight: otherNetLabel.implicitHeight + 8
+                
+                                Text {
+                                    id: otherNetLabel
+                                    anchors.centerIn: parent
+                                    color: Settings.theme.colors.rose.mainAccent
+                                    font {
+                                        family: Settings.theme.text.font
+                                        pixelSize: Settings.theme.font.size
+                                    }
+                                    text: barWindow.otherNetStatus
+                                }
+                            }
+                
+                            ColumnLayout {
+                                spacing: 4
+                
+                                Repeater {
+                                    model: barWindow.wifiDevice?.networks ?? null
+                
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        radius: Settings.layout.radius
+                                        color: Settings.theme.colors.rose.brightAccent
+                                        Layout.fillWidth: true
+                                        implicitWidth: Math.max(216, netRow.implicitWidth + 16)
+                                        implicitHeight: netRow.implicitHeight + 8
+                
+                                        RowLayout {
+                                            id: netRow
+                                            anchors.centerIn: parent
+                                            spacing: 8
+                
+                                            Text {
+                                                color: Settings.theme.colors.rose.mainAccent
+                                                font {
+                                                    family: Settings.theme.text.font
+                                                    pixelSize: Settings.theme.font.size
+                                                }
+                                                text: modelData.name || "Hidden network"
+                                            }
+                
+                                            Text {
+                                                color: Settings.theme.colors.rose.mainAccent
                                                 font {
                                                     family: Settings.theme.text.font
                                                     pixelSize: Settings.theme.font.size
