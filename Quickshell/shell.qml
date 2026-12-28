@@ -19,6 +19,7 @@ import QtQuick.Layouts
 // Import styles
 import "Colors"
 import "Settings"
+import "Themes"
 
 Scope {
     Variants {
@@ -78,6 +79,8 @@ Scope {
                 readonly property var micAudio: micNode?.audio ?? null
                 readonly property bool micMuted: micAudio?.muted ?? false
                 readonly property real micVolume: micAudio?.volume ?? 0
+
+                property bool isDrag: true
 
                 property bool mobilePopupOpen: false
                 property string mobileStatus: "No modem"
@@ -248,6 +251,10 @@ Scope {
                         memProc.running = true
                     }
                 }
+
+                property bool isEdgeHovered: false
+                property bool isPillHovered: false
+                property bool isDragging: false
 
                 RowLayout {
                     id: barRow
@@ -451,66 +458,290 @@ Scope {
                             id: osdContainer
                             anchors.centerIn: parent
                             spacing: 6
-
-                            Rectangle {
-                                id: volumeOsdTaskbar
-                                implicitWidth: 26
-                                implicitHeight: 26
-                                color: barWindow.theme.brightAccent
-                                radius: Settings.layout.radius
-                            
-                                Text {
-                                    id: volumeOsdButtonTaskbar
-                                    anchors.centerIn: parent
-                                    font.family: Settings.theme.text.font
-                                    font.pixelSize: Settings.theme.font.size
-                                    text: barWindow.sinkMuted ? "󰝟" : ""
-                                    color: barWindow.sinkMuted ? barWindow.theme.dullAccent : barWindow.theme.mainAccent
+                        
+                            // --- Volume ---
+                            RowLayout {
+                                id: volumeGroup
+                                spacing: 6
+                        
+                                HoverHandler {
+                                    id: volumeGroupHover
+                                    onHoveredChanged: {
+                                        if (hovered) barWindow.triggerOsd();
+                                    }
                                 }
-                            
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        barWindow.toggleSinkMute();
-                                        barWindow.triggerOsd();
+                        
+                                Rectangle {
+                                    id: volumeOsdTaskbar
+                                    implicitWidth: 26
+                                    implicitHeight: 26
+                                    color: barWindow.theme.brightAccent
+                                    radius: Settings.layout.radius
+                        
+                                    Text {
+                                        id: volumeOsdButtonTaskbar
+                                        anchors.centerIn: parent
+                                        font.family: Settings.theme.text.font
+                                        font.pixelSize: Settings.theme.font.size
+                                        text: barWindow.sinkMuted ? "󰝟" : ""
+                                        color: barWindow.sinkMuted ? barWindow.theme.dullAccent : barWindow.theme.mainAccent
+                                    }
+                        
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            barWindow.toggleSinkMute();
+                                            barWindow.triggerOsd();
+                                        }
+                                    }
+                                }
+                        
+                                Item {
+                                    readonly property bool showSlider:
+                                        volumeGroupHover.hovered || barWindow.osdPopped || sinkDrag.pressed
+                        
+                                    visible: showSlider
+                                    opacity: showSlider ? 1 : 0
+                                    Layout.preferredWidth: showSlider ? 90 : 0
+                                    Layout.preferredHeight: 26
+                        
+                                    Behavior on opacity {
+                                        NumberAnimation { duration: 140 }
+                                    }
+                        
+                                    Rectangle {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width
+                                        height: 8
+                                        radius: height / 2
+                                        color: barWindow.theme.brightAccent
+                        
+                                        Rectangle {
+                                            anchors {
+                                                left: parent.left
+                                                top: parent.top
+                                                bottom: parent.bottom
+                                            }
+                                            width: parent.width * (sinkDrag.pressed ? sinkDrag.dragRatio : barWindow.sinkVolume)
+                                            radius: parent.radius
+                                            color: barWindow.sinkMuted ? barWindow.theme.dullAccent : barWindow.theme.mainAccent
+                                        }
+                        
+                                        MouseArea {
+                                            id: sinkDrag
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            property real dragRatio: barWindow.sinkVolume
+                        
+                                            function updateFromX(xPos: real): void {
+                                                const ratio = Math.max(0, Math.min(1, xPos / width));
+                                                dragRatio = ratio;
+                                                barWindow.setSinkVolume(ratio);
+                                            }
+                        
+                                            onEntered: barWindow.triggerOsd()
+                                            onPressed: (mouse) => {
+                                                barWindow.isDragging = true;
+                                                updateFromX(mouse.x);
+                                            }
+                                            onPositionChanged: (mouse) => {
+                                                if (pressed) updateFromX(mouse.x);
+                                            }
+                                            onReleased: () => barWindow.isDragging = false
+                                            onCanceled: () => barWindow.isDragging = false
+                                        }
                                     }
                                 }
                             }
-                            Rectangle {
-                                id: micOsdTaskbar
-                                implicitWidth: 26
-                                implicitHeight: 26
-                                color: barWindow.theme.brightAccent
-                                radius: Settings.layout.radius
-                                Text {
-                                    anchors.centerIn: parent
-                                    font.family: Settings.theme.text.font
-                                    font.pixelSize: Settings.theme.font.size
-						            text: barWindow.micMuted ? "" : ""
-						            color: barWindow.micMuted ? barWindow.theme.dullAccent : barWindow.theme.mainAccent
+                        
+                            // --- Mic ---
+                            RowLayout {
+                                id: micGroup
+                                spacing: 6
+                        
+                                HoverHandler {
+                                    id: micGroupHover
+                                    onHoveredChanged: {
+                                        if (hovered) barWindow.triggerOsd();
+                                    }
                                 }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        barWindow.toggleMicMute();
-                                        barWindow.triggerOsd();
+                        
+                                Rectangle {
+                                    id: micOsdTaskbar
+                                    implicitWidth: 26
+                                    implicitHeight: 26
+                                    color: barWindow.theme.brightAccent
+                                    radius: Settings.layout.radius
+                        
+                                    Text {
+                                        anchors.centerIn: parent
+                                        font.family: Settings.theme.text.font
+                                        font.pixelSize: Settings.theme.font.size
+                                        text: barWindow.micMuted ? "" : ""
+                                        color: barWindow.micMuted ? barWindow.theme.dullAccent : barWindow.theme.mainAccent
+                                    }
+                        
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            barWindow.toggleMicMute();
+                                            barWindow.triggerOsd();
+                                        }
+                                    }
+                                }
+                        
+                                Item {
+                                    readonly property bool showSlider:
+                                        micGroupHover.hovered || barWindow.osdPopped || micDrag.pressed
+                        
+                                    visible: showSlider
+                                    opacity: showSlider ? 1 : 0
+                                    Layout.preferredWidth: showSlider ? 90 : 0
+                                    Layout.preferredHeight: 26
+                        
+                                    Behavior on opacity {
+                                        NumberAnimation { duration: 140 }
+                                    }
+                        
+                                    Rectangle {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width
+                                        height: 8
+                                        radius: height / 2
+                                        color: barWindow.theme.brightAccent
+                        
+                                        Rectangle {
+                                            anchors {
+                                                left: parent.left
+                                                top: parent.top
+                                                bottom: parent.bottom
+                                            }
+                                            width: parent.width * (micDrag.pressed ? micDrag.dragRatio : barWindow.micVolume)
+                                            radius: parent.radius
+                                            color: barWindow.micMuted ? barWindow.theme.dullAccent : barWindow.theme.mainAccent
+                                        }
+                        
+                                        MouseArea {
+                                            id: micDrag
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            property real dragRatio: barWindow.micVolume
+                        
+                                            function updateFromX(xPos: real): void {
+                                                const ratio = Math.max(0, Math.min(1, xPos / width));
+                                                dragRatio = ratio;
+                                                barWindow.setMicVolume(ratio);
+                                            }
+                        
+                                            onEntered: barWindow.triggerOsd()
+                                            onPressed: (mouse) => {
+                                                barWindow.isDragging = true;
+                                                updateFromX(mouse.x);
+                                            }
+                                            onPositionChanged: (mouse) => {
+                                                if (pressed) updateFromX(mouse.x);
+                                            }
+                                            onReleased: () => barWindow.isDragging = false
+                                            onCanceled: () => barWindow.isDragging = false
+                                        }
                                     }
                                 }
                             }
-                            Rectangle {
-                                id: brightnessOsdTaskbar
-                                implicitWidth: 26
-                                implicitHeight: 26
-                                color: barWindow.theme.brightAccent
-                                radius: Settings.layout.radius
-                                Text {
-                                    anchors.centerIn: parent
-                                    font.family: Settings.theme.text.font
-                                    font.pixelSize: Settings.theme.font.size
-						            text: "󰃠"
-						            color: barWindow.theme.mainAccent
+                        
+                            // --- Brightness ---
+                            RowLayout {
+                                id: brightGroup
+                                spacing: 6
+                        
+                                HoverHandler {
+                                    id: brightGroupHover
+                                    onHoveredChanged: {
+                                        if (hovered) barWindow.triggerOsd();
+                                    }
+                                }
+                        
+                                Rectangle {
+                                    id: brightnessOsdTaskbar
+                                    implicitWidth: 26
+                                    implicitHeight: 26
+                                    color: barWindow.theme.brightAccent
+                                    radius: Settings.layout.radius
+                        
+                                    Text {
+                                        anchors.centerIn: parent
+                                        font.family: Settings.theme.text.font
+                                        font.pixelSize: Settings.theme.font.size
+                                        text: "󰃠"
+                                        color: barWindow.theme.mainAccent
+                                    }
+                        
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: barWindow.triggerOsd()
+                                    }
+                                }
+                        
+                                Item {
+                                    readonly property bool showSlider:
+                                        brightGroupHover.hovered || barWindow.osdPopped || brightDrag.pressed
+                        
+                                    visible: showSlider
+                                    opacity: showSlider ? 1 : 0
+                                    Layout.preferredWidth: showSlider ? 90 : 0
+                                    Layout.preferredHeight: 26
+                        
+                                    Behavior on opacity {
+                                        NumberAnimation { duration: 140 }
+                                    }
+                        
+                                    Rectangle {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width
+                                        height: 8
+                                        radius: height / 2
+                                        color: barWindow.theme.brightAccent
+                        
+                                        Rectangle {
+                                            anchors {
+                                                left: parent.left
+                                                top: parent.top
+                                                bottom: parent.bottom
+                                            }
+                                            width: parent.width * (brightDrag.pressed ? brightDrag.dragRatio : barWindow.brightness)
+                                            radius: parent.radius
+                                            color: barWindow.theme.mainAccent
+                                        }
+                        
+                                        MouseArea {
+                                            id: brightDrag
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            property real dragRatio: barWindow.brightness
+                        
+                                            function updateFromX(xPos: real): void {
+                                                const ratio = Math.max(0, Math.min(1, xPos / width));
+                                                dragRatio = ratio;
+                                                barWindow.setBrightnessRatio(ratio);
+                                            }
+                        
+                                            onEntered: barWindow.triggerOsd()
+                                            onPressed: (mouse) => {
+                                                barWindow.isDragging = true;
+                                                updateFromX(mouse.x);
+                                            }
+                                            onPositionChanged: (mouse) => {
+                                                if (pressed) updateFromX(mouse.x);
+                                            }
+                                            onReleased: () => barWindow.isDragging = false
+                                            onCanceled: () => barWindow.isDragging = false
+                                        }
+                                    }
                                 }
                             }
                         }

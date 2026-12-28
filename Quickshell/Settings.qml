@@ -57,5 +57,13 @@ QtObject {
         property bool isTop: true // aligns bar to top if true, aligns bar to bottom if false
         property int radius: 20
         property bool reserveSpace: true
+        property QtObject visibleItems: QtObject {
+            property bool workspaces: true
+            property bool clock: true
+            property bool connections: true
+            property bool osd: true
+            property bool music: true
+            property bool resources: true
+        }
     }
 }
