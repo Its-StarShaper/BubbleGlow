@@ -73,6 +73,12 @@ Scope {
                 readonly property var micAudio: micNode?.audio ?? null
                 readonly property bool micMuted: micAudio?.muted ?? false
                 readonly property real micVolume: micAudio?.volume ?? 0
+                
+                // System data (placeholders to prank someone if the config doesn't load properly)
+                property int cpuUsage: -1
+                property int memUsage: -1
+                property var lastCpuIdle: 0
+                property var lastCpuTotal: 0
 
                 PwObjectTracker {
                     objects: [ barWindow.sinkNode, barWindow.micNode ]
@@ -138,6 +144,40 @@ Scope {
                     onExited: () => barWindow.refreshBrightness()
                 }
 
+                Process {
+                    id: cpuProc
+                    command: ["sh", "-c", "head -1 /proc/stat"]
+                    stdout: SplitParser {
+                        onRead: data => {
+                            if (!data) return
+                            var p = data.trim().split(/\s+/)
+                            var idle = parseInt(p[4]) + parseInt(p[5])
+                            var total = p.slice(1, 8).reduce((a, b) => a + parseInt(b), 0)
+                            if (lastCpuTotal > 0) {
+                                cpuUsage = Math.round(100 * (1 - (idle - lastCpuIdle) / (total - lastCpuTotal)))
+                            }
+                            lastCpuTotal = total
+                            lastCpuIdle = idle
+                        }
+                    }
+                    Component.onCompleted: running = true
+                }
+                    
+                Process {
+                    id: memProc
+                    command: ["sh", "-c", "free | grep Mem"]
+                    stdout: SplitParser {
+                        onRead: data => {
+                            if (!data) return
+                            var parts = data.trim().split(/\s+/)
+                            var total = parseInt(parts[1]) || 1
+                            var used = parseInt(parts[2]) || 0
+                            memUsage = Math.round(100 * used / total)
+                        }
+                    }
+                    Component.onCompleted: running = true
+                } // ported from a earlier config, not MerryDesktop btw
+
                 function refreshBrightness(): void {
                     readBrightnessProc.running = false;
                     readBrightnessProc.running = true;
@@ -163,6 +203,15 @@ Scope {
                     target: barWindow.micAudio
                     function onVolumeChanged() { barWindow.triggerOsd(); }
                     function onMutedChanged() { barWindow.triggerOsd(); }
+                }
+                Timer {
+                    interval: 2000
+                    running: true
+                    repeat: true
+                    onTriggered: {
+                        cpuProc.running = true
+                        memProc.running = true
+                    }
                 }
 
                 RowLayout {
@@ -214,7 +263,7 @@ Scope {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: Hyprland.dispatch("workspace " + wsItem.wsId)
+                                        onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + wsItem.wsId + " })")
                                     }
                                 }
                             }
@@ -495,7 +544,27 @@ Scope {
                                         bold: Settings.theme.text.isBold
                                         italic: Settings.theme.text.isItalic
                                     }
-                                    text: " CPU: "
+                                    text: ` CPU: ${cpuUsage}%` //" CPU: "
+                                }
+                            }
+                            Rectangle {
+                                id: memContainerTaskbar
+                                color: Settings.theme.colors.rose.brightAccent
+                                radius: Settings.layout.radius
+                                implicitWidth: memLabel.implicitWidth + 14
+                                implicitHeight: memLabel.implicitHeight + 8
+                    
+                                Text {
+                                    id: memLabel
+                                    anchors.centerIn: parent
+                                    color: Settings.theme.colors.rose.mainAccent
+                                    font {
+                                        family: Settings.theme.text.font
+                                        pixelSize: Settings.theme.font.size
+                                        bold: Settings.theme.text.isBold
+                                        italic: Settings.theme.text.isItalic
+                                    }
+                                    text: ` RAM: ${memUsage}%`
                                 }
                             }
                         }
