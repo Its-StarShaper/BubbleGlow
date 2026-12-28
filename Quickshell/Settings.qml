@@ -35,6 +35,13 @@ QtObject {
                 property color darkAccent:   "#5d018c"
                 property color dullAccent:   "#632f7c"
             }
+            property QtObject femme: QtObject {
+                property color brightAccent: "#FCFCFC"
+                property color lightAccent:  "#F490AC"
+                property color mainAccent:   "#F25484"
+                property color darkAccent:   "#49324E"
+                property color dullAccent:   "#473C44"
+            }
         }
         property QtObject text: QtObject {
             property bool isItalic: false

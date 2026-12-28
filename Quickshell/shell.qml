@@ -26,6 +26,10 @@ Scope {
 
         delegate: Component {
             PanelWindow {
+                property string activeThemeName: "femme" // change this to whatever theme your heart desires :3
+
+                readonly property var theme: Settings.theme.colors[activeThemeName]
+                
                 id: barWindow
                 required property var modelData
 
@@ -251,7 +255,7 @@ Scope {
 
                     Rectangle {
                         id: workspacesPill
-                        color: Settings.theme.colors.rose.lightAccent
+                        color: barWindow.theme.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: row.implicitWidth + 16
                         implicitHeight: row.implicitHeight + 12
@@ -270,7 +274,7 @@ Scope {
                                     readonly property var ws: Hyprland.workspaces.values.find(w => w.id === wsId)
                                     readonly property bool isActive: Hyprland.focusedWorkspace?.id === wsId
 
-                                    color: isActive ? Settings.theme.colors.rose.mainAccent : (ws ? Settings.theme.colors.rose.brightAccent : "transparent")
+                                    color: isActive ? barWindow.theme.mainAccent : (ws ? barWindow.theme.brightAccent : "transparent")
                                     radius: Settings.layout.radius
                                     implicitWidth: Math.max(22, wsLabel.implicitWidth + 10)
                                     implicitHeight: Math.max(22, wsLabel.implicitHeight + 6)
@@ -280,8 +284,8 @@ Scope {
                                         anchors.centerIn: parent
                                         text: wsItem.wsId
                                         color: wsItem.isActive
-                                            ? Settings.theme.colors.rose.brightAccent
-                                            : (wsItem.ws ? Settings.theme.colors.rose.mainAccent : Settings.theme.colors.rose.dullAccent)
+                                            ? barWindow.theme.brightAccent
+                                            : (wsItem.ws ? barWindow.theme.mainAccent : barWindow.theme.dullAccent)
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -303,7 +307,7 @@ Scope {
 
                     Rectangle {
                         id: timePill
-                        color: Settings.theme.colors.rose.lightAccent
+                        color: barWindow.theme.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: clockBox.implicitWidth + 16
                         implicitHeight: clockBox.implicitHeight + 12
@@ -328,7 +332,7 @@ Scope {
                         Rectangle {
                             id: clockBox
                             anchors.centerIn: parent
-                            color: Settings.theme.colors.rose.brightAccent
+                            color: barWindow.theme.brightAccent
                             radius: Settings.layout.radius
                             implicitWidth: taskbarClock.implicitWidth + 14
                             implicitHeight: taskbarClock.implicitHeight + 8
@@ -336,7 +340,7 @@ Scope {
                             Text {
                                 id: taskbarClock
                                 anchors.centerIn: parent
-                                color: Settings.theme.colors.rose.mainAccent
+                                color: barWindow.theme.mainAccent
                                 font {
                                     family: Settings.theme.text.font
                                     pixelSize: Settings.theme.font.size
@@ -349,7 +353,7 @@ Scope {
 
                     Rectangle {
                         id: connectionsPill
-                        color: Settings.theme.colors.rose.lightAccent
+                        color: barWindow.theme.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: connectBox.implicitWidth + 16
                         implicitHeight: connectBox.implicitHeight + 12
@@ -361,7 +365,7 @@ Scope {
 
                             Rectangle {
                                 id: bluetoothBoxTaskbar
-                                color: (barWindow.btAdapter?.enabled ?? false) ? Settings.theme.colors.rose.mainAccent : Settings.theme.colors.rose.brightAccent
+                                color: (barWindow.btAdapter?.enabled ?? false) ? barWindow.theme.mainAccent : barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: bluetoothTaskbar.implicitWidth + 14
                                 implicitHeight: bluetoothTaskbar.implicitHeight + 8
@@ -369,7 +373,7 @@ Scope {
                                 Text {
                                     id: bluetoothTaskbar
                                     anchors.centerIn: parent
-                                    color: (barWindow.btAdapter?.enabled ?? false) ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                    color: (barWindow.btAdapter?.enabled ?? false) ? barWindow.theme.brightAccent : barWindow.theme.mainAccent
                                     text: ""
                                 }
 
@@ -386,8 +390,8 @@ Scope {
                             Rectangle {
                                 id: wifiBoxTaskbar
                                 color: Networking.wifiEnabled
-                                    ? Settings.theme.colors.rose.mainAccent
-                                    : Settings.theme.colors.rose.brightAccent
+                                    ? barWindow.theme.mainAccent
+                                    : barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: wifiTaskbar.implicitWidth + 14
                                 implicitHeight: wifiTaskbar.implicitHeight + 8
@@ -396,8 +400,8 @@ Scope {
                                     id: wifiTaskbar
                                     anchors.centerIn: parent
                                     color: Networking.wifiEnabled
-                                        ? Settings.theme.colors.rose.brightAccent
-                                        : Settings.theme.colors.rose.mainAccent
+                                        ? barWindow.theme.brightAccent
+                                        : barWindow.theme.mainAccent
                                     text: Networking.wifiEnabled ? "󰤨" : "󰤭"
                                 }
                                 MouseArea {
@@ -412,7 +416,7 @@ Scope {
 
                             Rectangle {
                                 id: mobileBoxTaskbar
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: mobileTaskbar.implicitWidth + 14
                                 implicitHeight: mobileTaskbar.implicitHeight + 8
@@ -420,7 +424,7 @@ Scope {
                                 Text {
                                     id: mobileTaskbar
                                     anchors.centerIn: parent
-                                    color: Settings.theme.colors.rose.mainAccent
+                                    color: barWindow.theme.mainAccent
                                     text: ""
                                 }
                                 MouseArea {
@@ -438,7 +442,7 @@ Scope {
 
                     Rectangle {
                         id: osdPill
-                        color: Settings.theme.colors.rose.lightAccent
+                        color: barWindow.theme.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: osdContainer.implicitWidth + 16
                         implicitHeight: osdContainer.implicitHeight + 12
@@ -452,7 +456,7 @@ Scope {
                                 id: volumeOsdTaskbar
                                 implicitWidth: 26
                                 implicitHeight: 26
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                             
                                 Text {
@@ -461,7 +465,7 @@ Scope {
                                     font.family: Settings.theme.text.font
                                     font.pixelSize: Settings.theme.font.size
                                     text: barWindow.sinkMuted ? "󰝟" : ""
-                                    color: barWindow.sinkMuted ? Settings.theme.colors.rose.dullAccent : Settings.theme.colors.rose.mainAccent
+                                    color: barWindow.sinkMuted ? barWindow.theme.dullAccent : barWindow.theme.mainAccent
                                 }
                             
                                 MouseArea {
@@ -477,14 +481,14 @@ Scope {
                                 id: micOsdTaskbar
                                 implicitWidth: 26
                                 implicitHeight: 26
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                                 Text {
                                     anchors.centerIn: parent
                                     font.family: Settings.theme.text.font
                                     font.pixelSize: Settings.theme.font.size
 						            text: barWindow.micMuted ? "" : ""
-						            color: barWindow.micMuted ? Settings.theme.colors.rose.dullAccent : Settings.theme.colors.rose.mainAccent
+						            color: barWindow.micMuted ? barWindow.theme.dullAccent : barWindow.theme.mainAccent
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -499,20 +503,20 @@ Scope {
                                 id: brightnessOsdTaskbar
                                 implicitWidth: 26
                                 implicitHeight: 26
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                                 Text {
                                     anchors.centerIn: parent
                                     font.family: Settings.theme.text.font
                                     font.pixelSize: Settings.theme.font.size
 						            text: "󰃠"
-						            color: Settings.theme.colors.rose.mainAccent
+						            color: barWindow.theme.mainAccent
                                 }
                             }
                         }
                     }
                     Rectangle {
-                        color: Settings.theme.colors.rose.lightAccent
+                        color: barWindow.theme.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: musicOsdContainer.implicitWidth + 16
                         implicitHeight: musicOsdContainer.implicitHeight + 12
@@ -521,7 +525,7 @@ Scope {
                             anchors.centerIn: parent
                             spacing: 6
                             Rectangle {
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: musicOsdTaskbarIcon.implicitWidth + 14
                                 implicitHeight: musicOsdTaskbarIcon.implicitHeight + 8
@@ -531,7 +535,7 @@ Scope {
                                     font.family: Settings.theme.text.font
                                     font.pixelSize: Settings.theme.font.size
             						text: ""
-            						color: Settings.theme.colors.rose.mainAccent
+            						color: barWindow.theme.mainAccent
             					}
             					MouseArea {
             						anchors.fill: parent
@@ -543,7 +547,7 @@ Scope {
             					}
                             }
                             Rectangle {
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: musicOsdArtistTaskbar.implicitWidth + 14
                                 implicitHeight: musicOsdArtistTaskbar.implicitHeight + 8
@@ -552,14 +556,14 @@ Scope {
                                     anchors.centerIn: parent				
                                     font.family: Settings.theme.text.font
                                     font.pixelSize: Settings.theme.font.size
-                              		color: Settings.theme.colors.rose.mainAccent
+                              		color: barWindow.theme.mainAccent
                                     text: barWindow.activePlayer?.trackArtist || "Unknown Artist"
                                     font.italic: Settings.theme.text.isItalic
                                     font.bold: Settings.theme.text.isBold
                                 }
                             }
                             Rectangle {
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: musicOsdTrackTaskbar.implicitWidth + 14
                                 implicitHeight: musicOsdTrackTaskbar.implicitHeight + 8
@@ -568,7 +572,7 @@ Scope {
                                     anchors.centerIn: parent				
                                     font.family: Settings.theme.text.font
                                     font.pixelSize: Settings.theme.font.size
-                              		color: Settings.theme.colors.rose.mainAccent
+                              		color: barWindow.theme.mainAccent
                                     text: barWindow.activePlayer?.trackTitle || "Nothing playing"
                                     font.italic: Settings.theme.text.isItalic
                                     font.bold: Settings.theme.text.isBold
@@ -578,7 +582,7 @@ Scope {
                     }
                     Rectangle {
                         id: resourcePill
-                        color: Settings.theme.colors.rose.lightAccent
+                        color: barWindow.theme.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: resourceContainerTaskbar.implicitWidth + 16
                         implicitHeight: resourceContainerTaskbar.implicitHeight + 12
@@ -590,7 +594,7 @@ Scope {
                     
                             Rectangle {
                                 id: cpuContainerTaskbar
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: cpuLabel.implicitWidth + 14
                                 implicitHeight: cpuLabel.implicitHeight + 8
@@ -598,7 +602,7 @@ Scope {
                                 Text {
                                     id: cpuLabel
                                     anchors.centerIn: parent
-                                    color: Settings.theme.colors.rose.mainAccent
+                                    color: barWindow.theme.mainAccent
                                     font {
                                         family: Settings.theme.text.font
                                         pixelSize: Settings.theme.font.size
@@ -610,7 +614,7 @@ Scope {
                             }
                             Rectangle {
                                 id: memContainerTaskbar
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 radius: Settings.layout.radius
                                 implicitWidth: memLabel.implicitWidth + 14
                                 implicitHeight: memLabel.implicitHeight + 8
@@ -618,7 +622,7 @@ Scope {
                                 Text {
                                     id: memLabel
                                     anchors.centerIn: parent
-                                    color: Settings.theme.colors.rose.mainAccent
+                                    color: barWindow.theme.mainAccent
                                     font {
                                         family: Settings.theme.text.font
                                         pixelSize: Settings.theme.font.size
@@ -657,7 +661,7 @@ Scope {
                     Rectangle {
                         id: bluetoothPopupCard
                         y: 10
-                        color: Settings.theme.colors.rose.lightAccent
+                        color: barWindow.theme.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: Math.max(220, btLayout.implicitWidth + 24)
                         implicitHeight: btLayout.implicitHeight + 24
@@ -673,14 +677,14 @@ Scope {
 
                                 Rectangle {
                                     radius: Settings.layout.radius
-                                    color: Settings.theme.colors.rose.brightAccent
+                                    color: barWindow.theme.brightAccent
                                     implicitWidth: btTitle.implicitWidth + 14
                                     implicitHeight: btTitle.implicitHeight + 8
                 
                                     Text {
                                         id: btTitle
                                         anchors.centerIn: parent
-                                        color: Settings.theme.colors.rose.mainAccent
+                                        color: barWindow.theme.mainAccent
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -693,14 +697,14 @@ Scope {
                                 Rectangle {
                                     radius: Settings.layout.radius
                                     color: (barWindow.btAdapter?.enabled ?? false)
-                                        ? Settings.theme.colors.rose.mainAccent
-                                        : Settings.theme.colors.rose.brightAccent
+                                        ? barWindow.theme.mainAccent
+                                        : barWindow.theme.brightAccent
                                     implicitWidth: powerText.implicitWidth + 14
                                     implicitHeight: powerText.implicitHeight + 8
 
                                     Text {
                                         id: powerText
-                                        color: (barWindow.btAdapter?.enabled ?? false) ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                        color: (barWindow.btAdapter?.enabled ?? false) ? barWindow.theme.brightAccent : barWindow.theme.mainAccent
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -720,14 +724,14 @@ Scope {
                 
                                 Rectangle {
                                     radius: Settings.layout.radius
-                                    color: (barWindow.btAdapter?.discovering ?? false) ? Settings.theme.colors.rose.mainAccent : Settings.theme.colors.rose.brightAccent
+                                    color: (barWindow.btAdapter?.discovering ?? false) ? barWindow.theme.mainAccent : barWindow.theme.brightAccent
                                     implicitWidth: scanText.implicitWidth + 14
                                     implicitHeight: scanText.implicitHeight + 8
                 
                                     Text {
                                         id: scanText
                                         anchors.centerIn: parent
-                                        color: (barWindow.btAdapter?.discovering ?? false) ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                        color: (barWindow.btAdapter?.discovering ?? false) ? barWindow.theme.brightAccent : barWindow.theme.mainAccent
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -754,7 +758,7 @@ Scope {
                                     delegate: Rectangle {
                                         required property var modelData
                                         radius: Settings.layout.radius
-                                        color: modelData.connected ? Settings.theme.colors.rose.mainAccent : Settings.theme.colors.rose.brightAccent
+                                        color: modelData.connected ? barWindow.theme.mainAccent : barWindow.theme.brightAccent
                                         Layout.fillWidth: true
                                         implicitWidth: Math.max(196, devRow.implicitWidth + 16)
                                         implicitHeight: devRow.implicitHeight + 8
@@ -765,7 +769,7 @@ Scope {
                                             spacing: 8
                 
                                             Text {
-                                                color: modelData.connected ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                                color: modelData.connected ? barWindow.theme.brightAccent : barWindow.theme.mainAccent
                                                 font {
                                                     family: Settings.theme.text.font
                                                     pixelSize: Settings.theme.font.size
@@ -774,7 +778,7 @@ Scope {
                                             }
                 
                                             Text {
-                                                color: modelData.connected ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                                color: modelData.connected ? barWindow.theme.brightAccent : barWindow.theme.mainAccent
                                                 font {
                                                     family: Settings.theme.text.font
                                                     pixelSize: Settings.theme.font.size
@@ -827,7 +831,7 @@ Scope {
                     Rectangle {
                         id: wifiPopupCard
                         y: 12
-                        color: Settings.theme.colors.rose.lightAccent
+                        color: barWindow.theme.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: Math.max(240, wifiLayout.implicitWidth + 24)
                         implicitHeight: wifiLayout.implicitHeight + 24
@@ -843,14 +847,14 @@ Scope {
                 
                                 Rectangle {
                                     radius: Settings.layout.radius
-                                    color: Settings.theme.colors.rose.brightAccent
+                                    color: barWindow.theme.brightAccent
                                     implicitWidth: wifiTitle.implicitWidth + 14
                                     implicitHeight: wifiTitle.implicitHeight + 8
                 
                                     Text {
                                         id: wifiTitle
                                         anchors.centerIn: parent
-                                        color: Settings.theme.colors.rose.mainAccent
+                                        color: barWindow.theme.mainAccent
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -863,8 +867,8 @@ Scope {
                                 Rectangle {
                                     radius: Settings.layout.radius
                                     color: Networking.wifiEnabled
-                                        ? Settings.theme.colors.rose.mainAccent
-                                        : Settings.theme.colors.rose.brightAccent
+                                        ? barWindow.theme.mainAccent
+                                        : barWindow.theme.brightAccent
                                     implicitWidth: wifiPowerText.implicitWidth + 14
                                     implicitHeight: wifiPowerText.implicitHeight + 8
                 
@@ -872,8 +876,8 @@ Scope {
                                         id: wifiPowerText
                                         anchors.centerIn: parent
                                         color: Networking.wifiEnabled
-                                            ? Settings.theme.colors.rose.brightAccent
-                                            : Settings.theme.colors.rose.mainAccent
+                                            ? barWindow.theme.brightAccent
+                                            : barWindow.theme.mainAccent
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -891,14 +895,14 @@ Scope {
                 
                                 Rectangle {
                                     radius: Settings.layout.radius
-                                    color: (barWindow.wifiDevice?.scannerEnabled ?? false) ? Settings.theme.colors.rose.mainAccent : Settings.theme.colors.rose.brightAccent
+                                    color: (barWindow.wifiDevice?.scannerEnabled ?? false) ? barWindow.theme.mainAccent : barWindow.theme.brightAccent
                                     implicitWidth: wifiScanText.implicitWidth + 14
                                     implicitHeight: wifiScanText.implicitHeight + 8
                 
                                     Text {
                                         id: wifiScanText
                                         anchors.centerIn: parent
-                                        color: (barWindow.wifiDevice?.scannerEnabled ?? false) ? Settings.theme.colors.rose.brightAccent : Settings.theme.colors.rose.mainAccent
+                                        color: (barWindow.wifiDevice?.scannerEnabled ?? false) ? barWindow.theme.brightAccent : barWindow.theme.mainAccent
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -918,14 +922,14 @@ Scope {
                 
                             Rectangle {
                                 radius: Settings.layout.radius
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 Layout.fillWidth: true
                                 implicitHeight: otherNetLabel.implicitHeight + 8
                 
                                 Text {
                                     id: otherNetLabel
                                     anchors.centerIn: parent
-                                    color: Settings.theme.colors.rose.mainAccent
+                                    color: barWindow.theme.mainAccent
                                     font {
                                         family: Settings.theme.text.font
                                         pixelSize: Settings.theme.font.size
@@ -943,7 +947,7 @@ Scope {
                                     delegate: Rectangle {
                                         required property var modelData
                                         radius: Settings.layout.radius
-                                        color: Settings.theme.colors.rose.brightAccent
+                                        color: barWindow.theme.brightAccent
                                         Layout.fillWidth: true
                                         implicitWidth: Math.max(216, netRow.implicitWidth + 16)
                                         implicitHeight: netRow.implicitHeight + 8
@@ -954,7 +958,7 @@ Scope {
                                             spacing: 8
                 
                                             Text {
-                                                color: Settings.theme.colors.rose.mainAccent
+                                                color: barWindow.theme.mainAccent
                                                 font {
                                                     family: Settings.theme.text.font
                                                     pixelSize: Settings.theme.font.size
@@ -963,7 +967,7 @@ Scope {
                                             }
                 
                                             Text {
-                                                color: Settings.theme.colors.rose.mainAccent
+                                                color: barWindow.theme.mainAccent
                                                 font {
                                                     family: Settings.theme.text.font
                                                     pixelSize: Settings.theme.font.size
@@ -1016,7 +1020,7 @@ Scope {
                     Rectangle {
                         id: mobilePopupCard
                         y: 12
-                        color: Settings.theme.colors.rose.lightAccent
+                        color: barWindow.theme.lightAccent
                         radius: Settings.layout.radius
                         implicitWidth: Math.max(200, mobileLayout.implicitWidth + 24)
                         implicitHeight: mobileLayout.implicitHeight + 24
@@ -1032,14 +1036,14 @@ Scope {
                 
                                 Rectangle {
                                     radius: Settings.layout.radius
-                                    color: Settings.theme.colors.rose.brightAccent
+                                    color: barWindow.theme.brightAccent
                                     implicitWidth: mobileTitle.implicitWidth + 14
                                     implicitHeight: mobileTitle.implicitHeight + 8
                 
                                     Text {
                                         id: mobileTitle
                                         anchors.centerIn: parent
-                                        color: Settings.theme.colors.rose.mainAccent
+                                        color: barWindow.theme.mainAccent
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -1052,8 +1056,8 @@ Scope {
                                 Rectangle {
                                     radius: Settings.layout.radius
                                     color: barWindow.mobileConnected
-                                        ? Settings.theme.colors.rose.mainAccent
-                                        : Settings.theme.colors.rose.brightAccent
+                                        ? barWindow.theme.mainAccent
+                                        : barWindow.theme.brightAccent
                                     implicitWidth: mobileToggleLabel.implicitWidth + 14
                                     implicitHeight: mobileToggleLabel.implicitHeight + 8
                 
@@ -1061,8 +1065,8 @@ Scope {
                                         id: mobileToggleLabel
                                         anchors.centerIn: parent
                                         color: barWindow.mobileConnected
-                                            ? Settings.theme.colors.rose.brightAccent
-                                            : Settings.theme.colors.rose.mainAccent
+                                            ? barWindow.theme.brightAccent
+                                            : barWindow.theme.mainAccent
                                         font {
                                             family: Settings.theme.text.font
                                             pixelSize: Settings.theme.font.size
@@ -1075,14 +1079,14 @@ Scope {
                 
                             Rectangle {
                                 radius: Settings.layout.radius
-                                color: Settings.theme.colors.rose.brightAccent
+                                color: barWindow.theme.brightAccent
                                 Layout.fillWidth: true
                                 implicitHeight: mobileStatusText.implicitHeight + 8
                 
                                 Text {
                                     id: mobileStatusText
                                     anchors.centerIn: parent
-                                    color: Settings.theme.colors.rose.mainAccent
+                                    color: barWindow.theme.mainAccent
                                     font {
                                         family: Settings.theme.text.font
                                         pixelSize: Settings.theme.font.size
